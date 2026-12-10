@@ -4,6 +4,8 @@
 
 ______________________________________________________________________
 
+- `project-overview`: Darcula-styled diagrams and code blocks, status badges, key-number cards and callouts.
+
 ## [1.0.0](https://github.com/f-PLT/lab-starter-skills/tree/1.0.0) (2026-11-26)
 
 ______________________________________________________________________
