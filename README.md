@@ -20,6 +20,7 @@ Skills are instructions your agent executes with its full permissions. Treat ins
 ```
 example_CLAUDE.md          # User-level instructions template (~/.claude/CLAUDE.md)
 skills/
+  appropriate-terminology/  # Domain-correct names (software, ML, geospatial, climate, ecology), verified against sources; project glossary
   strict-review/           # Blunt code review of changes of any size: QA, map, architecture, one line-level pass, tiered report
   geospatial/              # Vector/raster processing, CRS, remote sensing, sensors, geospatial ML
   ml/                      # ML research engineering: evaluation under shift, reproducibility, SLURM, partner handoff (TRL 6-7)

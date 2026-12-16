@@ -4,6 +4,8 @@
 
 ______________________________________________________________________
 
+- Add `appropriate-terminology` skill: check names against domain conventions and keep a project glossary.
+
 ## [1.1.0](https://github.com/f-PLT/lab-starter-skills/tree/1.1.0) (2026-12-10)
 
 ______________________________________________________________________
