@@ -26,23 +26,27 @@ A scoped overview covers the scope in depth and the rest of the repo only at its
 ## 3. Workflow
 1. **Stamp:** today's date, `git rev-parse --short HEAD`, `git branch --show-current`, `git status --porcelain [-- <scope>]` (dirty or clean, run it: never infer it). Not a git repo: say so in `meta` and skip churn.
 2. **Gather** (read the files, not just their names), limited to the scope:
+   - Budget: over about 200 source files in scope, read entry points, core modules and config in full, and skim the rest (signatures, docstrings, imports). List the skimmed areas in `meta`.
    - Structure: `git ls-files`, README, `pyproject.toml` / `requirements*.txt` / `environment.yml`, Makefile.
    - Entry points: `[project.scripts]`, `if __name__ == "__main__"`, Typer/Click/argparse apps, `scripts/`, notebooks, Dockerfile, SLURM scripts (`#SBATCH`), CI workflows. Scoped: the public API, and its callers found with `grep` across the repo.
+   - Notebooks: read code and markdown cells only, never outputs (embedded images, tokens, private paths): `jq -r '.cells[] | select(.cell_type != "raw") | .source | if type == "array" then join("") else . end' <notebook>`.
    - Never open `.env`, credentials, keys or tokens; `.env.example` shows the variable names. Data, results, checkpoint and environment dirs (`data/`, `results/`, `.venv/`, ...): list names, sizes and file types only.
    - Config and runs: `configs/` or Hydra `conf/`, Pydantic settings, `.env.example`, tracker calls (`wandb.init`, `mlflow.`), output and checkpoint dirs. Scoped: only what the scope reads or writes.
+   - Glossary: if the repo has `docs/GLOSSARY.md`, use its terms throughout the overview.
    - Health: pre-commit, CI, test layout and rough count (scoped: tests that cover the scope), `git log --since="6 months ago" --name-only --format= -- <scope> | sort | uniq -c | sort -rn | head -15`, `TODO|FIXME|HACK` count (read each match; docs that mention the words are not debt), largest source files.
 3. **Write the output file** (§2): read `assets/template.html` from this skill's directory and write it out with every `<!-- SLOT:name -->` replaced (§4), the rest unchanged. An existing file of that name whose footer does not name this skill was written by someone else: ask before overwriting.
-4. **Ignore it:** if `git check-ignore -q <output file>` fails, ask once whether to add `OVERVIEW*.html` to `.gitignore`.
-5. **Terminal summary**, 25 lines max: what the scope is, how to run or use it, the top 3 hot spots, the file path.
+4. **Verify:** `grep -c 'SLOT:' <output file>` prints 0. Re-check every path, function, command and config key in the file with `ls` or `grep` at the stamped commit; fix it or tag it `inferred`. Count the Mermaid blocks against the flows the text describes.
+5. **Ignore it:** if `git check-ignore -q <output file>` fails, ask once whether to add `OVERVIEW*.html` to `.gitignore`.
+6. **Terminal summary**, 25 lines max: what the scope is, how to run or use it, the top 3 hot spots, the file path.
 
 ## 4. Slots
 | Slot | Content |
 |---|---|
 | `project` | Project name; scoped: `<project>: <scope path>` (used in the title and heading). |
 | `date` | Generation date, `YYYY-MM-DD`. |
-| `meta` | Scope, commit SHA, branch, clean/dirty. |
+| `meta` | Scope, commit SHA, branch, clean/dirty, and the areas only skimmed (budget rule, §3). |
 | `badges` | 2-4 `<span class="pill ok">` facts (`ok`, `warn`, `bad` or `info`) worth seeing first (e.g. "68 tests", "no CI", "dirty tree"). Empty if none. |
-| `glance` | Optional `.cards` row (2-4 `<div class="card ok"><div class="label">…</div><div class="value">…</div></div>` key numbers; `ok`, `warn` or `bad`), then 3-6 bullets: what it does, for whom, stack, and a `<pre>` with the commands to install and run it. Scoped: what the scope is responsible for and how it is used from the rest of the repo. |
+| `glance` | Optional `.cards` row (2-4 `<div class="card ok"><div class="label">…</div><div class="value">…</div></div>` key numbers; `ok`, `warn` or `bad`), then 3-6 bullets: what it does, for whom, project type (research code, library or service, as the `software-dev` skill defines them), stack, and a `<pre>` with the commands to install and run it. Scoped: what the scope is responsible for and how it is used from the rest of the repo. |
 | `structure` | Annotated file tree in a `<pre>` (depth 2-3, one-line role per entry; bulky parts in `<details>`), then an entry-point table: command or file, what it does, inputs, outputs. Scoped: files, classes and public functions in the scope, then a boundary table: inbound callers, outbound dependencies. |
 | `flow` | One Mermaid flowchart per main path (`<pre class="mermaid">`, at most ~15 nodes; split by subsystem rather than grow one diagram), each followed by 2-4 lines naming the functions involved. Use `flowchart TD` when an `LR` chart would be more than ~5 nodes wide: a wide chart is scaled down to unreadable text. ML and geospatial: put shapes, dtypes, splits or CRS on the edges. Style per "Diagram style" below. |
 | `config` | Config files table (path, what it controls, key knobs), how runs are launched (local, SLURM, Hydra sweeps), where results land (tracker project, output dirs). Point to the tracker; never pull run data. |
