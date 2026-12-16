@@ -4,6 +4,10 @@
 
 ______________________________________________________________________
 
+## [1.2.0](https://github.com/f-PLT/lab-starter-skills/tree/1.2.0) (2026-12-16)
+
+______________________________________________________________________
+
 - `software-dev`: project types (research code TRL 4 to 7 by default, library, service) set which rules apply; heavy defaults scoped; refactors need approval; logging and Typer rules clarified.
 - `planning`, `strict-review`: use `appropriate-terminology` at a task's validate step and in review follow-ups; `planning` reads the project glossary.
 - `planning`, `strict-review`, `example_CLAUDE.md`: PR size rule (target about 400 counted lines, recommended limit 800, cap 1200 with justification or named exception).
