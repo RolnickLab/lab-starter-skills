@@ -8,6 +8,7 @@ ______________________________________________________________________
 - `planning`, `strict-review`: use `appropriate-terminology` at a task's validate step and in review follow-ups; `planning` reads the project glossary.
 - `ml`: data versioning rule, seed exception when compute rules out repeats, simpler config default, hardcoded-hyperparameter rule clarified.
 - `geospatial`: size-first loading, water exception to surface reflectance, vertical datums, STAC provenance, Shapefile exception; remote sensing ML rules moved to `ml`.
+- `root-cause-analysis`: silent failures, one hypothesis at a time with a stop rule, SLURM evidence, report format; forbid editing tests to hide failures.
 - Add `appropriate-terminology` skill: check names against domain conventions and keep a project glossary.
 - `strict-review`: frame the review as adversarial instead of bad-mood.
 - `planning`: state PRD/SDD/TSD lineage and minimal-code rule, add Open Questions to the PLAN template.

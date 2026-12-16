@@ -26,6 +26,7 @@ When an error occurs, ask "Why?" until the foundational cause is reached.
 - **Concurrency Issues:** Race conditions, deadlocks, stale state.
 - **Integration Failures:** Protocol mismatches, API timeouts, dependency versioning.
 - **Environmental Factors:** Permissions, environment variables, OS-specific behavior.
+- **Silent Wrong Results:** Code runs to completion but the output is wrong: NaNs, broadcasting, leakage, CRS or nodata errors, unapplied scale factors, nondeterminism.
 
 ## 5. Permanent Remediations
 - **Prevention:** Add validation, improve types, or use safer abstractions.
