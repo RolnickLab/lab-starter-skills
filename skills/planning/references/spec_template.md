@@ -41,4 +41,5 @@
 - [ ] All functional/non-functional requirements are measurable and falsifiable
 - [ ] Every AC has a clear pass/fail state
 - [ ] Every AC maps to at least one step in the Verification Plan
+- [ ] No implementation code or stubs beyond shared contracts (interface signatures, schemas, data formats)
 - [ ] User has explicitly approved this SPEC before implementation begins
