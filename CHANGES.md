@@ -4,6 +4,7 @@
 
 ______________________________________________________________________
 
+- Add `appropriate-terminology` skill: check names against domain conventions and keep a project glossary.
 - `strict-review`: frame the review as adversarial instead of bad-mood.
 - `planning`: state PRD/SDD/TSD lineage and minimal-code rule, add Open Questions to the PLAN template.
 
