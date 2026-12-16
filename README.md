@@ -18,16 +18,16 @@ Skills are instructions your agent executes with its full permissions. Treat ins
 ## Contents
 
 ```
-example_CLAUDE.md          # User-level instructions template (~/.claude/CLAUDE.md)
+example_CLAUDE.md           # User-level instructions template (~/.claude/CLAUDE.md)
 skills/
   appropriate-terminology/  # Domain-correct names (software, ML, geospatial, climate, ecology), verified against sources; project glossary
-  strict-review/           # Blunt code review of changes of any size: QA, map, architecture, one line-level pass, tiered report
-  geospatial/              # Vector/raster processing, CRS, remote sensing, sensors, geospatial ML
-  ml/                      # ML research engineering: evaluation under shift, reproducibility, SLURM, partner handoff (TRL 6-7)
-  planning/                # PLAN Outline -> Design -> Spec -> Tasks, then gated execution; staged, TDD-driven
-  project-overview/        # Browsable OVERVIEW.html map of a repo or one part: structure, flows, configs, health
-  root-cause-analysis/     # Disciplined debugging: evidence first, fix root causes not symptoms
-  software-dev/            # Full-stack engineering: architecture, backend, frontend, databases, infra, Bash/Python
+  strict-review/            # Blunt code review of changes of any size: QA, map, architecture, one line-level pass, tiered report
+  geospatial/               # Vector/raster processing, CRS, remote sensing, sensors, geospatial ML
+  ml/                       # ML research engineering: evaluation under shift, reproducibility, SLURM, partner handoff (TRL 6-7)
+  planning/                 # PLAN Outline -> Design -> Spec -> Tasks, then gated execution; staged, TDD-driven
+  project-overview/         # Browsable OVERVIEW.html map of a repo or one part: structure, flows, configs, health
+  root-cause-analysis/      # Disciplined debugging: evidence first, fix root causes not symptoms
+  software-dev/             # Full-stack engineering: architecture, backend, frontend, databases, infra, Bash/Python
 ```
 
 Each skill is a directory containing:
