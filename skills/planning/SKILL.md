@@ -6,6 +6,7 @@ description: Four-phase planning workflow (PLAN Outline → Formal Design → Sp
 # Planning Skill Instructions
 
 ## 1. Core Philosophy
+- **Lineage, Agile Form:** The artifacts borrow from classic requirement documents, cut down for agile, stage-by-stage delivery: `PLAN.md` takes from the Product Requirements Document (PRD), `DESIGN.md` from the Software Design Document (SDD), `SPEC.md` from the Technical Specification Document (TSD). They are written per stage and stay short. They state the requirements, decisions and tests the implementing agent must meet, and say what to achieve, not how to write it. Keep code and stubs to a minimum: the exception is the shared contracts (interface signatures, schemas, data formats) that components or tasks must agree on. Everything else is left to the implementing agent, so it can focus on solving the problem instead of following a recipe.
 - **Need Before Design:** Phase 0 settles what the user needs and why before any design work.
 - **User Owns Scope:** The user decides how big a stage is and whether to split. The agent asks, challenges and records; it does not judge size on its own.
 - **One Stage at a Time:** Design only the active stage. Later stages stay one-liners until their turn, so they can absorb what earlier ones taught.
@@ -39,6 +40,7 @@ Work back and forth with the user, then write `PLAN.md` using `references/plan_o
 - **Report design problems:** While reading the code, flag smells and patterns the project has outgrown or that will block this work. Ask the user whether each goes in this plan, the Parking Lot, or stays as a deliberate choice.
 - **Challenge:** If the request is a solution, ask for the need behind it. Reflect back what you heard ("so the real need is X, not Y?"). Say plainly when an idea seems unnecessary.
 - **Guard scope:** Every idea that is not core goes to Non-goals or the Parking Lot, with the user's agreement.
+- **Track unknowns:** A question that neither the user nor the code can answer yet goes to Open Questions, with its owner and the stage it blocks. Phase 1 of a stage does not start while a question blocks it.
 - **Stages:** Ask the user whether to deliver in one stage or several, and help them name each one's goal and "done when". Do not split, merge or resize on your own.
 - **Stage contracts:** With several stages, question the user about each boundary until it is unambiguous, so later stages do not undo earlier work:
   - What does each stage produce that a later one consumes (data, schema, API, files, behavior)?

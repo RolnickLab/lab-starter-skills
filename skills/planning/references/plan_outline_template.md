@@ -43,7 +43,12 @@ One entry per boundary. Omit for a single-stage plan.
 Ideas raised during discovery or implementation that are not in scope. Not commitments.
 - ...
 
-## 8. Decisions & Learnings
+## 8. Open Questions
+Unresolved questions that block a decision, one line each, with who answers and which stage
+it blocks. Move each to Decisions & Learnings once answered.
+- [ ] <question> (owner: <who>, blocks: <stage>)
+
+## 9. Decisions & Learnings
 Dated, one line each. Record why a choice was made or what a stage taught us.
 - YYYY-MM-DD: ...
 ```
@@ -59,4 +64,5 @@ Dated, one line each. Record why a choice was made or what a stage taught us.
 - [ ] Every stage boundary has a contract; no "Requires" item is a guess
 - [ ] Stage order follows the contracts (no stage depends on a later one)
 - [ ] Ideas cut during discovery are in the Parking Lot, not silently dropped
+- [ ] No open question blocks the active stage
 - [ ] Every agent-made decision is marked "(to confirm)" and was put to the user
