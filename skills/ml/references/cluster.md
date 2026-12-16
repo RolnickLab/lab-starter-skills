@@ -1,5 +1,7 @@
 # SLURM Clusters (Mila, DRAC)
 
+Last checked against sources: not recorded (reviewed 2026-12-16).
+
 Partitions, quotas, purge policies and hardware change. Check the official docs before relying on a number:
 [Mila](https://docs.mila.quebec/), [DRAC](https://docs.alliancecan.ca/). The DRAC wiki blocks automated fetches; use Mila's [DRAC summary](https://docs.mila.quebec/technical_reference/clusters/drac/) or ask the user.
 

@@ -1,6 +1,6 @@
 ---
 name: ml
-description: ML research engineering for climate, biodiversity and Earth science projects. Experiment design, valid evaluation under distribution shift, reproducible training on SLURM clusters (Mila, DRAC), and operationalizing research models so partners can integrate them (TRL 6-7).
+description: ML research engineering for climate, biodiversity and Earth science projects. Experiment design, valid evaluation under distribution shift, reproducible training on SLURM clusters (Mila, DRAC), and operationalizing research models so partners can integrate them (TRL 6-7). Use when designing experiments, splits or metrics, training or debugging models, running jobs on SLURM clusters, or preparing a model for a partner.
 ---
 
 # Machine Learning Skill Instructions
@@ -12,11 +12,12 @@ description: ML research engineering for climate, biodiversity and Earth science
 - **Simple first:** Baseline and small model before large model. Added complexity stays only if it beats the baseline.
 
 ## 2. Engineering Preferences
-- **Config:** One validated Pydantic schema per run (frozen, `extra="forbid"`, typed bounds), loaded from YAML and logged at startup. Hydra optional for overrides and sweeps. See `stack.md`.
+- **Config:** One validated Pydantic schema per run (frozen, `extra="forbid"`, typed bounds), loaded from YAML and logged at startup. Start with one YAML file per experiment; add composition (group files, Hydra) once several experiments share blocks. See `stack.md`.
 - **Tracking:** Log full config, metrics, git SHA, data version and seed to W&B or MLflow.
+- **Data version:** A dataset manifest with file hashes, DVC, or a versioned Hugging Face or Zenodo release, whichever the project already uses. Every run logs which one it read.
 - **Splits:** Split by group (site, trap, station, region, year) whenever samples are correlated; never split correlated samples one by one. See `evaluation.md`.
 - **Leakage:** Fit normalization, class weights and any statistic on the training split only.
-- **Seeds:** Report at least 3 seeds (mean ± std or CI). Training is sensitive to initial conditions, so a single-seed gain is not a result.
+- **Seeds:** Report at least 3 seeds (mean ± std or CI). Training is sensitive to initial conditions, so a single-seed gain is not a result. When compute rules out repeats (e.g. fine-tuning a large foundation model on a full archive), say so and label single-seed numbers as preliminary.
 - **Sanity ladder before long runs:**
   1. Loss at init matches expectation (about `log(C)` for C-class cross-entropy).
   2. Model overfits a single batch.
