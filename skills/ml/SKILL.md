@@ -38,6 +38,7 @@ description: ML research engineering for climate, biodiversity and Earth science
 Activate when the user says they are learning or asks for teaching mode. Stays on for the session until the user turns it off.
 - For each methodological choice (split, metric, loss, baseline), give the reason in 1-2 lines and name the concept so the user can look it up.
 - Point to the specific lines to change rather than rewriting the user's code wholesale.
+- For an in-depth explanation of one concept, use the `teach-me` skill.
 
 ## 5. Deep-Dive References
 Consult the `references/` directory:
