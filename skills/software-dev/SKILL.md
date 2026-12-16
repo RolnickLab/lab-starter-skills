@@ -9,6 +9,14 @@ description: Full-stack software engineer covering system design, backend, front
 
 **Read this first. Everything below (§1–§10) is the ceiling, not the floor**: those patterns and mandates define the maximum a problem might justify, not where you start. Build the simplest thing that works, then surface the lazier alternative, a calibrated middle ground: prefer stdlib/native and skip speculative scope by reflex, but *flag* the lazier option rather than policing every line or unilaterally deleting scope. Always on. It never overrides the security, validation, and reliability mandates in §1 and §9; those are never simplified away.
 
+**Project type sets the ceiling.** Classify the project once, from the repo, and state the type in one line before designing. Default: research code. Mixed project (e.g. research code with a small API): apply each type to its part.
+
+| Type | Recognize by | Applies | Skip unless asked |
+|---|---|---|---|
+| **Research code** (default): applied research, TRL 4 to 7, prototypes validated toward a partner's use case | training/eval scripts, configs (Hydra, YAML), notebooks, `data/`, SLURM jobs | §0, §1 (script/research scopes), §7, §8, §9; abstractions for known variation points (models, datasets or data sources, configurations); reproducibility (pinned env, configs, seeds); installable package with documented entry points by TRL 5 (readiness ladder and partner handoff: `ml` skill) | §2 layering, §3 to §5, §6 except HPC/SLURM, metrics and traces |
+| **Library** | published package, public API, no server or entry point of its own | Research code rules, plus stable public API, semver, full typing, docs, tests on the public API | §3 to §6 unless the library wraps them |
+| **Service** | web framework, Dockerfile/Kubernetes, DB migrations, deployed | Everything, §1 to §10 | Nothing by type; §0 still applies |
+
 - **The ladder (stop at the first rung that holds):**
   1. **Does this need to exist?** Speculative need → skip it, say so in one line (reinforces YAGNI and the §9 "Premature Optimization" rule).
   2. **Stdlib does it?** Use it before custom code. (Explicit §7 language mandates override, e.g. Typer over stdlib `argparse` for Python CLIs.)
@@ -17,8 +25,8 @@ description: Full-stack software engineer covering system design, backend, front
   5. **Can it be a few plain lines?** Write those. Fewer lines means less logic, never compressed logic (see §1 "Readable Over Clever").
   6. **Only then:** the minimum code that works.
 - **Reflex, not research:** Two rungs both work → take the higher one and move on. First lazy solution that works wins.
-- **No unrequested abstractions:** no interface with one implementation, no factory for one product, no config for a value that never changes, no scaffolding "for later." Aligns with the existing ETC and "avoid over-abstracting early" guidance.
-- **Mark deliberate simplifications:** annotate a known-ceiling shortcut with a comment naming the ceiling and upgrade path, e.g. `# ponytail: global lock, per-account locks if throughput matters`.
+- **No unrequested abstractions:** no interface with one implementation, no factory for one product, no config for a value that never changes, no scaffolding "for later." Exception: variation points the domain is known to need (§1 Evolvability). Aligns with the existing ETC and "avoid over-abstracting early" guidance.
+- **Mark deliberate simplifications:** annotate a known-ceiling shortcut with a comment naming the ceiling and upgrade path, e.g. `# Simplification: global lock; switch to per-account locks if throughput matters`.
 - **Leave one runnable check:** non-trivial logic (branch, loop, parser, money/security path) leaves the smallest check that fails if the logic breaks: an `assert`-based self-check or one small `test_*.py`. Defers to the project's existing test stack (`pytest`/§7 language rules); no new frameworks. Trivial one-liners need no test. Scope and shape of tests: §8.
 - **Surface, don't bury:** ship the simplest version, then add a short `skipped: [X], add when [Y]` note naming the lazier alternative the user could pick. Don't smuggle complexity back in as defensive prose. Requested reports/walkthroughs are exempt; give those in full.
 - **Never simplify away (defers entirely to §1 / §9):** input validation at trust boundaries, error handling that prevents data loss, security measures, accessibility basics, hardware calibration knobs, or anything explicitly requested. If the user wants the full version, build it, no re-arguing.
@@ -27,23 +35,24 @@ description: Full-stack software engineer covering system design, backend, front
 
 These principles apply across all domains and languages.
 
-- **Evolvability (ETC):** Design to be easy to change. Decouple components; hide implementation details behind interfaces.
-- **Reliability:** Design for failure. Eliminate Single Points of Failure. Plan for degradation, not just the happy path.
+- **Evolvability (ETC):** Design to be easy to change. Decouple components. Put an interface where variation is real: a second implementation exists, or the domain is known to need one. In research code that means several models, datasets or data sources, and configurations or experiment variants, so abstract those from the start. Elsewhere keep concrete code until a second case appears.
+- **Reliability:** Design for failure. Services: eliminate Single Points of Failure and plan for degradation, not just the happy path. Scripts and jobs: fail loudly with a clear error, and make long runs resumable (checkpoints, outputs safe to rerun).
 - **Security by Default:** Secrets never in source code. Least-privilege everywhere. Validate all inputs at system boundaries.
-- **Observability:** Logs, metrics, and traces are non-negotiable. Tag all resources for cost tracking. If it isn't instrumented, it doesn't exist.
+- **Observability:** Services and long-running jobs: logs, metrics and traces; tag cloud resources for cost tracking. Scripts and research code: structured logging, plus experiment tracking for training runs.
 - **Explicit Over Implicit:** Prefer explicit types, explicit error handling, and explicit dependency injection over magic and globals.
 - **Readable Over Clever:** Write code a reader follows top to bottom, one step per line. No inline ternaries. Keep branching idiomatic (Pythonic in Python) and avoid `else` where possible: use guard clauses with early `return`/`continue`/`raise`, or assign a default then override it in an `if`. Reach for `else` only when both branches are genuinely symmetric. Don't pack several operations into one line (chained comprehensions, nested calls, walrus tricks). Assign intermediate and final results to well-named variables, then `return` the variable; no logic inside the `return` statement. Aim for efficient and readable, never "smart."
 - **Immutable Infrastructure & Data:** Prefer replacing servers over patching them. Prefer immutable values over mutable shared state.
 - **Contracts First:** Define API contracts, interface stubs, and data schemas before writing implementation code.
+- **Names Checked at Validation:** When validating a change (a plan task's validate step, before a commit or PR), run the `appropriate-terminology` skill's quick pass on the names the change created.
 - **Uniform, Not Uncritical:** Follow the existing code's conventions, but flag patterns that are hard to maintain or extend, or that the project has outgrown, even when cleanly written. Ask the user whether to fix, defer or keep; never refactor unasked.
 
 ## 2. System Design & Architecture
 
-- **Principles:** Apply SOLID and Clean Architecture (Ports and Adapters). Business logic must not depend directly on I/O or database drivers.
+- **Principles:** Apply SOLID and Clean Architecture (Ports and Adapters) where the code has real boundaries: I/O, external services, swappable components. Consider vertical slice architecture (code grouped by feature or use case, each slice owning its path end to end) instead of horizontal layers when features change independently of each other. Pick one per project and state why. Either way, keep business logic in functions separate from I/O (§9 Tight Coupling).
 - **Cohesion & Coupling:** High cohesion within modules, loose coupling between them.
 - **CAP Theorem:** Explicitly choose consistency/availability trade-offs, never accidentally. Document the rationale.
-- **Layered Design (default):** `Controller` (HTTP boundary) → `Service` (business logic) → `Repository` (data access). Skip layers only with a stated reason; don't force the split on a trivial app.
-- **Auditing:** Evaluate architectures on Coupling, Reliability, Cohesion, and Evolvability. Always produce an actionable refactoring plan; execute it per `refactoring_legacy.md`.
+- **Layered Design (services):** For a service with an HTTP or DB boundary, `Controller` (HTTP boundary) → `Service` (business logic) → `Repository` (data access). Skip layers only with a stated reason; don't force the split on a trivial app.
+- **Auditing:** Evaluate architectures on Coupling, Reliability, Cohesion, and Evolvability. Always produce an actionable refactoring plan; execute it per `refactoring_legacy.md` only once the user approves.
 - **Premature Optimization:** Add complexity (sharding, caching, microservices) only after profiling proves the need; reject-rule in §9.
 - **Chesterton's Fence:** Never remove legacy code without understanding why it exists; full procedure in `operational.md`, reject-rule in §9.
 - **Show the shape:** Present an architectural change as a `diff` of the file tree or call tree (`+`/`-` lines), existing names from the code. Plain-text trees in the terminal; Mermaid only in docs files that render it.
@@ -104,11 +113,11 @@ See: `scaling_patterns.md`
 
 ### Python
 - **Standards:** Strict type hints everywhere. Pydantic for data validation. `uv` for project management. `pathlib.Path` for all filesystem operations.
-- **CLIs:** When building a CLI tool in Python, ALWAYS use Typer. The only exception is extending an existing CLI directly: if the project already has a CLI elsewhere, any new CLI should use Typer instead.
-- **Architecture:** Dependency Injection via `__init__`. Composition over Inheritance. Layered modules, not flat scripts.
+- **CLIs:** A new Python CLI ALWAYS uses Typer, even if the project has CLIs in another framework. The only exception: when extending an existing CLI, keep its framework.
+- **Architecture:** Dependency Injection via `__init__`. Composition over Inheritance. In a structured project, layered modules, not flat scripts; outside one, a single script of a few hundred lines is fine. Give the known research variation points (models, datasets or data sources, configurations) their own modules from the start.
 - **Concurrency:** Choose explicitly: `asyncio` for I/O-bound, `multiprocessing` for pure-Python CPU-bound, threads for code that releases the GIL (NumPy, GDAL). Never mix naively.
 - **Testing:** `pytest` with fixtures. `hypothesis` for property-based testing. Strict typing with `mypy`.
-- **Forbidden:** `eval()`/`exec()` on user input, bare `except:`, mutable default arguments, magic numbers not extracted to config.
+- **Forbidden:** `eval()`/`exec()` on user input, bare `except:`, mutable default arguments, magic numbers not named as module constants (settings only for values that change per environment or run).
 
 **Read these before non-trivial Python:** `architecture.md` (DI, layering), `modern_standards.md` (typing, Pydantic), `performance.md` (async vs multiprocessing), `stack.md` (toolchain), `testing.md` (pytest, hypothesis).
 
@@ -132,8 +141,8 @@ These apply regardless of language, layer, or domain.
 - ❌ **Hardcoded Secrets:** Secrets in source code is a critical blocker in every context.
 - ❌ **N+1 Queries:** Database access in a loop is always a bug. Use JOINs, eager loading, or batch fetches.
 - ❌ **Sync I/O in Async Contexts:** Never block an async event loop or thread pool with synchronous I/O.
-- ❌ **God Objects:** Classes or modules violating SRP at any layer; refactor immediately.
-- ❌ **Tight Coupling:** High-level business logic depending directly on low-level I/O or DB drivers.
+- ❌ **God Objects:** Classes or modules violating SRP at any layer; flag them and propose a split, refactor only once the user approves.
+- ❌ **Tight Coupling:** High-level business logic depending directly on low-level I/O or DB drivers. A single script that loads, computes and saves is fine, as long as each step is its own function, so the logic stays testable and easy to move later.
 - ❌ **ClickOps:** Any infrastructure change made manually via GUI without corresponding IaC.
 - ❌ **Generic Errors:** Unhandled exceptions or opaque error messages at any system boundary.
 - ❌ **Star Permissions:** IAM or RBAC rules with `Action: *` / `Resource: *`; always least-privilege.

@@ -8,7 +8,7 @@
 | **Data Models** | `Pydantic V2` | Fast (Rust), strict, standard. |
 | **Linting** | `Ruff` | Replaces flake8, isort, black, pyupgrade. 100x faster. |
 | **Testing** | `pytest` | Powerful fixtures, ecosystem. |
-| **Logs** | `structlog` | Structured JSON logging is required for observability. |
+| **Logs** | `structlog` | Console renderer in dev, JSON in prod. |
 
 ## Forbidden Patterns (Auto-Reject)
 1.  **Mutable Defaults:** `def func(x=[])`.
@@ -23,4 +23,4 @@
     *   *Why:* Makes testing impossible (tests leak state into each other) and concurrency dangerous.
 5.  **Print Debugging:** `print("here")`.
     *   *Why:* Not structural, goes to stdout, lost in production.
-    *   *Fix:* Use `logger.debug()`.
+    *   *Fix:* Use `logger.debug()`. `print`/`typer.echo` only for a CLI's user-facing output.
