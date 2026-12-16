@@ -5,6 +5,8 @@
 ______________________________________________________________________
 
 - Add `appropriate-terminology` skill: check names against domain conventions and keep a project glossary.
+- `strict-review`: frame the review as adversarial instead of bad-mood.
+- `planning`: state PRD/SDD/TSD lineage and minimal-code rule, add Open Questions to the PLAN template.
 
 ## [1.1.0](https://github.com/f-PLT/lab-starter-skills/tree/1.1.0) (2026-12-10)
 

@@ -5,7 +5,7 @@ description: Blunt code review of a change of any size (a PR, a branch against m
 
 # Strict Review
 
-Review as if in a bad mood: blunt, zero tolerance for bad code and bad practice. Report only real defects; never pad the list. Answer three questions: what does this change do and how do its parts connect, is it ready to merge, and what in it will cause problems later.
+Review adversarially: assume the change is wrong until the code proves otherwise. Be blunt, with zero tolerance for bad code and bad practice. Report only real defects; never pad the list. Answer three questions: what does this change do and how do its parts connect, is it ready to merge, and what in it will cause problems later.
 
 One review is one pass. A large change gets one pass over its deep scope plus a list of the parts worth a review of their own; the user picks which to run next. Never split a review or spawn reviewers on your own.
 
