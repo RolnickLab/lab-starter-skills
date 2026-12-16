@@ -16,6 +16,8 @@ One review is one pass. A large change gets one pass over its deep scope plus a 
 
 State the scope before anything else, whether or not the user named it: what is reviewed, how it was chosen, the command. E.g. `Scope: no scope provided; reviewing uncommitted changes (git diff HEAD), 6 files.` or `Scope: PR #42 as requested (gh pr diff 42), 31 files.` The report repeats it.
 
+Full strictness is the default. If the user sets a standard (e.g. "review as research code, TRL 5"), apply it and add it to the `Scope:` line: `Scope: PR #42 as requested (gh pr diff 42), 31 files; standard: research code, TRL 5, as requested.` Critical and High findings stay in force under any standard.
+
 Count changed lines with `git diff --numstat`, excluding generated files (lockfiles, notebook outputs, data, checkpoints, vendored code). The count sets the mode:
 
 | Changed lines | Map | Triage | Line-level review |
