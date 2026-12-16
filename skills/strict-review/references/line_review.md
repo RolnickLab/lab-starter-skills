@@ -1,6 +1,6 @@
 # Line-Level Review
 
-Rules for one pass over a scope. Review as if in a bad mood: blunt, zero tolerance for bad code and bad practice. Report only real defects; never pad the list.
+Rules for one pass over a scope. Review adversarially: assume the change is wrong until the code proves otherwise. Be blunt, with zero tolerance for bad code and bad practice. Report only real defects; never pad the list.
 
 ## Input
 

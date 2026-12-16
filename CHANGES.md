@@ -4,6 +4,8 @@
 
 ______________________________________________________________________
 
+- `strict-review`: frame the review as adversarial instead of bad-mood.
+
 ## [1.1.0](https://github.com/f-PLT/lab-starter-skills/tree/1.1.0) (2026-12-10)
 
 ______________________________________________________________________
