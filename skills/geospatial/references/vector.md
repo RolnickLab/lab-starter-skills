@@ -3,7 +3,7 @@
 ## Formats
 - **Preferred:** GeoParquet. Write with `gdf.to_parquet(..., write_covering_bbox=True)` for spatial filter pushdown.
 - **Acceptable:** GeoPackage (desktop GIS interchange), GeoJSON (small web interchange), FlatGeobuf (streaming).
-- **Avoid:** Shapefile: 2GB limit, 10-char field names, no real nulls, sidecar files.
+- **Avoid:** Shapefile: 2GB limit, 10-char field names, no real nulls, sidecar files. Write it only when a partner or tool requires it, with a GeoPackage alongside.
 
 ## Geometry Validity
 - Check `gdf.is_valid.all()` right after loading.

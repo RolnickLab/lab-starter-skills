@@ -19,3 +19,7 @@
 - **Distance:** Local: UTM. Regional/global: geodesic `pyproj.Geod.inv()` (Karney, accurate everywhere). Haversine is spherical (~0.5% error); Vincenty can fail near antipodes.
 - **Buffer:** Project to local UTM (`gdf.estimate_utm_crs()`), buffer in meters, project back.
 - Data spanning several UTM zones: use a regional equal-area or custom projection, not one zone.
+
+## Vertical Datums
+- **Two kinds of height:** ellipsoidal (GEDI, ICESat-2, GNSS: above the WGS84 ellipsoid) vs orthometric (most DEMs: above a geoid such as EGM96 or EGM2008, or a national datum such as CGVD2013 or NAVD88). They differ by up to about 100 m depending on location.
+- **Align before comparing:** Check the vertical datum of every height source and convert with PROJ geoid grids (e.g. compound CRS `EPSG:4326+3855` for EGM2008 heights) before differencing or validating heights.
