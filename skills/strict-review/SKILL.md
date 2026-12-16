@@ -16,6 +16,8 @@ One review is one pass. A large change gets one pass over its deep scope plus a 
 
 State the scope before anything else, whether or not the user named it: what is reviewed, how it was chosen, the command. E.g. `Scope: no scope provided; reviewing uncommitted changes (git diff HEAD), 6 files.` or `Scope: PR #42 as requested (gh pr diff 42), 31 files.` The report repeats it.
 
+Full strictness is the default. If the user sets a standard (e.g. "review as research code, TRL 5"), apply it and add it to the `Scope:` line: `Scope: PR #42 as requested (gh pr diff 42), 31 files; standard: research code, TRL 5, as requested.` Critical and High findings stay in force under any standard.
+
 Count changed lines with `git diff --numstat`, excluding generated files (lockfiles, notebook outputs, data, checkpoints, vendored code). The count sets the mode:
 
 | Changed lines | Map | Triage | Line-level review |
@@ -24,6 +26,14 @@ Count changed lines with `git diff --numstat`, excluding generated files (lockfi
 | over 400 | full | yes | one pass, deep scope |
 
 Deep scope over 1000 lines: the pass still runs, and the report flags the scope as too large and recommends part reviews (§8). Calibration on a 2000-line change: one pass caught every severe bug up to 2000 deep lines, but secondary findings (test gaps, edge cases, performance) are sampled, not exhaustive, and differ from run to run. Reviewers' defect detection also drops past 200-400 lines per session.
+
+Separately, count PR size, for a PR, branch or uncommitted scope only (other scopes: `PR size: n/a`). This count does not set the mode or the deep scope; it feeds the PR size check in §5.
+
+- **Thresholds:** target about 400 counted lines; recommended limit 800 lines; cap 1200 lines.
+- **Counted:** lines added against the PR's target branch (the default branch, or the parent branch of a stacked PR), committed or not, tests included. Notebooks: code-cell lines only.
+- **Not counted:** configuration that only sets values (configuration that selects or composes logic, such as Hydra defaults lists or `_target_`, counts); generated or vendored files (lockfiles, notebook outputs, data, checkpoints, test fixtures in data formats); changes that add no logic (renames, moves, formatting, docs).
+- **How to count:** for an open PR, `gh pr view <n> --json files` (additions per file). Without `gh`, or before pushing: `git diff --numstat $(git merge-base <target> HEAD)` plus the line counts of new untracked files.
+- **Named exceptions:** work that would leave the main branch broken or inconsistent if split: a fix for one defect with its regression tests (not a feature or refactor delivered as a fix), a data format or schema change with every reader and writer of it, a dependency upgrade with the code changes it forces, or a revert. Separable work inside them (cleanups, refactors found along the way) still gets its own PR. A named exception counts only when you confirm the parts could not land separately without breaking main or leaving it inconsistent.
 
 The architecture review (§5) runs in every mode: a small change wired badly into existing components is a key finding.
 
@@ -72,6 +82,7 @@ Read the change together with the existing code it touches: callers, callees, si
 - Dependency changes and new entry points.
 - Layer-level over-engineering: abstractions, wrappers or config systems with one user.
 - One PR or several: unrelated concerns bundled together.
+- PR size: counted lines (§1) at 1200 or more without a justification or a confirmed named exception: Medium, `PR over the 1200-line cap`, listed in `Must fix before merge:`, with the split in `Split plan:`. A claimed exception that fails the check is itself the finding, with the split that would have worked. Why it matters: review quality drops as a PR grows (reviewers' defect detection falls past 200 to 400 lines per session), and small PRs are easier to merge, revert and hand off.
 
 These are **design findings**: how the change fits the existing code and structure. Number them `D1`, `D2`, ..., each with a short title (`D1: <title>`). Finding format, severity levels and verdict rules: `line_review.md`.
 
@@ -102,11 +113,13 @@ After the pass, recommend which parts deserve a review of their own, most critic
 
 Each recommendation: part, files, lines, why, what to look at, and the request to run it as its own review, carrying this review's QA so it is not rerun, e.g. `strict-review src/pkg/fusion/ tests/fusion/ against main; QA at a1b2c3d, clean tree: <QA line>`. QA ran on a dirty tree: leave the QA out of the request. Never start one yourself.
 
+When the change adds names with a domain meaning in public APIs, configs, data columns or docs, also recommend an `appropriate-terminology` audit of those files.
+
 ## 9. Report
 
 One report. The contributor gets it with `What should be manually reviewed` removed, so every finding is written for someone learning: what, where, why it matters, the fix. The communication rules in `line_review.md` apply to the whole report, except the `Solid:` line and the part descriptions. Empty sections are left out, except `Scope` and `Not reviewed`.
 
-1. `Scope:` what was reviewed and how it was chosen (`as requested` or `no scope provided`), the command, files, `+A/-D` lines (generated excluded), mode.
+1. `Scope:` what was reviewed and how it was chosen (`as requested` or `no scope provided`), the command, files, `+A/-D` lines (generated excluded), PR size (e.g. `PR size: 950 counted lines, over the 800-line recommended limit`), mode.
 2. `Focus:` (over 400 lines) the deep scope and why it was picked.
 3. `Not reviewed:` everything skimmed or skipped, or `Nothing.`
 4. Verdict, then `deep review covered X of Y lines.`
@@ -116,7 +129,7 @@ One report. The contributor gets it with `What should be manually reviewed` remo
 8. `Must fix before merge:` every Critical and High finding, every skim blocker, and Medium findings that get costlier after merge (interfaces, data formats, shared defaults, public APIs).
 9. `Follow-up PRs:` remaining findings grouped into PR-sized fixes.
 10. `Practices:` §7 habits found, each with why it hurts later.
-11. `Split plan:` how remaining or future work should arrive: PRs of at most 400 lines, one concern each, in dependency order.
+11. `Split plan:` how remaining or future work should arrive: PRs of about 400 counted lines, under 800, one concern each, in dependency order.
 12. `Findings in detail:` open with one legend line (`D = design finding: how the change fits the existing code; C = code finding: a defect at specific lines. Levels: Critical, High, Medium, Low (line_review.md).`), then three subsections, each finding headed by its ID and title:
     - `Design findings (D):` the §5 findings, under level headings.
     - `Code findings (C):` the pass's findings, under level headings.

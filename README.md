@@ -27,6 +27,7 @@ skills/
   planning/                 # PLAN Outline -> Design -> Spec -> Tasks, then gated execution; staged, TDD-driven
   project-overview/         # Browsable OVERVIEW.html map of a repo or one part: structure, flows, configs, health
   root-cause-analysis/      # Disciplined debugging: evidence first, fix root causes not symptoms
+  teach-me/                 # In-depth lessons on code, tools, concepts or papers: problem first, traced example, pitfalls
   software-dev/             # Full-stack engineering: architecture, backend, frontend, databases, infra, Bash/Python
 ```
 

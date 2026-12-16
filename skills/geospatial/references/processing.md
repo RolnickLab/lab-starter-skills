@@ -2,6 +2,7 @@
 
 ## Surface Reflectance
 - Use provider Level-2 products (Sentinel-2 L2A, Landsat Collection 2 Level-2, HLS) rather than running atmospheric correction yourself. Sen2Cor (Sentinel-2), LaSRC (Landsat 8-9), LEDAPS (Landsat 4-7) or Py6S only when no L2 product fits.
+- **Over water:** Land-oriented L2 correction fails on water. Use water-specific correction (ACOLITE, C2RCC) from L1C.
 
 ## Scale Factors (common silent bug)
 - **Sentinel-2 L2A, processing baseline >= 04.00 (Jan 2022+):** reflectance = (DN + BOA_ADD_OFFSET) / 10000, offset is -1000. Mixing pre/post-2022 scenes without the offset breaks time series.

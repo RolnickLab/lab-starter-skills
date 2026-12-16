@@ -26,6 +26,7 @@
     *   `frozen=True`: a run cannot mutate its config mid-flight.
     *   `Field` bounds and `Literal` for fields that select code paths: invalid values fail before data loading, not hours into a job.
     *   New parameter: add the schema field first, then set it in YAML.
+*   **Start simple:** One YAML file per experiment, validated by the schema. Add the composition below only once several experiments share blocks.
 *   **Composition:** Shared blocks per group (`model/`, `dataset/`, `optimizer/`) merged through a `defaults:` list (`- group: name` entries, `_self_` last so the experiment's own keys win); one short file per experiment.
 *   **Without Hydra:** A small loader resolves that subset (load each group file, deep-merge in list order) before validation. Keep group files flat and reject Hydra-only syntax (`${...}` interpolation, `defaults:` inside group files) with a clear error, so the same YAML composes identically with or without Hydra.
 *   **Record:** Log the merged, validated config at startup and send it to the tracker as the run config.
@@ -34,8 +35,8 @@
 ## Forbidden Patterns
 1.  **Global Scoping:** Training code in the global scope.
     *   *Why:* Breaks `multiprocessing` (needs `if __name__ == "__main__"`).
-2.  **Magic Numbers:** `dropout=0.5` inside the model class.
-    *   *Fix:* Pass via the config schema.
+2.  **Hardcoded Hyperparameters:** `dropout=0.5` inside the model class.
+    *   *Fix:* Pass via the config schema. Constants that never change between runs (e.g. a numerical epsilon) stay named module constants.
 3.  **Untyped Configs:** Raw `dict` / `DictConfig` passed deep into code (`cfg["lr"]`).
     *   *Fix:* Validate once at the entry point, pass typed config objects.
 4.  **Pickle from Others:** `pickle.load()` / `torch.load(weights_only=False)` on files you did not create.

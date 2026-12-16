@@ -4,6 +4,16 @@
 
 ______________________________________________________________________
 
+- `software-dev`: project types (research code TRL 4 to 7 by default, library, service) set which rules apply; heavy defaults scoped; refactors need approval; logging and Typer rules clarified.
+- `planning`, `strict-review`: use `appropriate-terminology` at a task's validate step and in review follow-ups; `planning` reads the project glossary.
+- `planning`, `strict-review`, `example_CLAUDE.md`: PR size rule (target about 400 counted lines, recommended limit 800, cap 1200 with justification or named exception).
+- `ml`: data versioning rule, seed exception when compute rules out repeats, simpler config default, hardcoded-hyperparameter rule clarified.
+- `geospatial`: size-first loading, water exception to surface reflectance, vertical datums, STAC provenance, Shapefile exception; remote sensing ML rules moved to `ml`.
+- `root-cause-analysis`: silent failures, one hypothesis at a time with a stop rule, SLURM evidence, report format; forbid editing tests to hide failures.
+- `project-overview`: reading budget for large repos, verify step, notebook outputs never read, glossary terms, project type in the summary.
+- Add `teach-me` skill: in-depth lessons on repo code, tools, concepts and papers; `project-overview` and `ml` point to it.
+- `example_CLAUDE.md`: teach-me exceptions for lesson prose and design call-outs; outcome stated as applied research code (TRL 4 to 7).
+- `strict-review`: full strictness by default; a standard set by the user is applied and stated in the scope line.
 - Add `appropriate-terminology` skill: check names against domain conventions and keep a project glossary.
 - `strict-review`: frame the review as adversarial instead of bad-mood.
 - `planning`: state PRD/SDD/TSD lineage and minimal-code rule, add Open Questions to the PLAN template.
