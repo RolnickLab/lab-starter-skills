@@ -102,6 +102,8 @@ After the pass, recommend which parts deserve a review of their own, most critic
 
 Each recommendation: part, files, lines, why, what to look at, and the request to run it as its own review, carrying this review's QA so it is not rerun, e.g. `strict-review src/pkg/fusion/ tests/fusion/ against main; QA at a1b2c3d, clean tree: <QA line>`. QA ran on a dirty tree: leave the QA out of the request. Never start one yourself.
 
+When the change adds names with a domain meaning in public APIs, configs, data columns or docs, also recommend an `appropriate-terminology` audit of those files.
+
 ## 9. Report
 
 One report. The contributor gets it with `What should be manually reviewed` removed, so every finding is written for someone learning: what, where, why it matters, the fix. The communication rules in `line_review.md` apply to the whole report, except the `Solid:` line and the part descriptions. Empty sections are left out, except `Scope` and `Not reviewed`.

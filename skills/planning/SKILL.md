@@ -35,7 +35,7 @@ If `<subject>/PLAN.md` already exists, resume instead of starting over: report t
 ### Phase 0: PLAN Outline
 Work back and forth with the user, then write `PLAN.md` using `references/plan_outline_template.md`.
 
-- **Discover:** Cover the problem, who has it, why now, what success looks like, the smallest version that is useful, constraints, what they do not want. Read the relevant code first so questions and options are grounded in it.
+- **Discover:** Cover the problem, who has it, why now, what success looks like, the smallest version that is useful, constraints, what they do not want. Read the relevant code first so questions and options are grounded in it, and `docs/GLOSSARY.md` if present: use its terms in every artifact.
 - **Ask interactively:** Use the `AskUserQuestion` tool when available (other agents: use your equivalent question tool, e.g. `ask_question` in Antigravity, `question` in OpenCode): one topic per question, 2-4 concrete options drawn from what you read (recommended one first, marked "(Recommended)"); the tool adds a free-form "Other" automatically. Every option must be a complete answer on its own; never offer an option that only makes sense with extra detail ("Mixed", "Depends", "Describe in Other"). If an answer still needs detail, ask a follow-up question before using it. Send up to 4 questions per call, then follow up on the answers. Skip questions the code or earlier answers already settle. Without the tool, ask the same questions as a numbered text batch.
 - **Report design problems:** While reading the code, flag smells and patterns the project has outgrown or that will block this work. Ask the user whether each goes in this plan, the Parking Lot, or stays as a deliberate choice.
 - **Challenge:** If the request is a solution, ask for the need behind it. Reflect back what you heard ("so the real need is X, not Y?"). Say plainly when an idea seems unnecessary.
@@ -87,7 +87,7 @@ Starts only after Phase 3 of the active stage is approved, on that stage's `task
 - **Per task**, in dependency order, only once its upstream tasks are approved:
   1. **Analyse:** Read the task, its key files, the stage's `DESIGN.md` and `SPEC.md`, and `PLAN.md` Stage Contracts. Ask about anything ambiguous in one batch before coding.
   2. **Implement:** Section 3 subtasks in order, Red → Green → Refactor for new behavior. Out-of-scope work goes to the Parking Lot. If the work would break a Stage Contract, stop and ask.
-  3. **Validate:** Run every Section 6 command and check each Section 5 AC against the real output. Fix and re-run until all pass; if a fix needs a scope decision, ask.
+  3. **Validate:** Run every Section 6 command and check each Section 5 AC against the real output. Fix and re-run until all pass; if a fix needs a scope decision, ask. Run an `appropriate-terminology` quick pass on the names the task created.
   4. **Document:** Check off subtasks and ACs in the task file and note deviations in Section 7. Check off satisfied FRs and ACs in `SPEC.md`, mark the DESIGN step ✅, and write back upstream any change to an earlier artifact.
   5. **Gate:** Summarize what was done, how each AC was verified, deviations, and the proposed commit (Section 7). Ask: *"TASK-NNN complete. Shall I commit and proceed to TASK-NNN+1: <title>?"* Commit only when the user says so.
 - **Stage end:** List task statuses and confirm each `SPEC.md` AC, then close the stage (Stage Lifecycle).

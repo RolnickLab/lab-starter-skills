@@ -5,6 +5,7 @@
 ______________________________________________________________________
 
 - `software-dev`: project types (research code TRL 4 to 7 by default, library, service) set which rules apply; heavy defaults scoped; refactors need approval; logging and Typer rules clarified.
+- `planning`, `strict-review`: use `appropriate-terminology` at a task's validate step and in review follow-ups; `planning` reads the project glossary.
 - Add `appropriate-terminology` skill: check names against domain conventions and keep a project glossary.
 - `strict-review`: frame the review as adversarial instead of bad-mood.
 - `planning`: state PRD/SDD/TSD lineage and minimal-code rule, add Open Questions to the PLAN template.
