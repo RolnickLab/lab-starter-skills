@@ -6,6 +6,7 @@ ______________________________________________________________________
 
 - `software-dev`: project types (research code TRL 4 to 7 by default, library, service) set which rules apply; heavy defaults scoped; refactors need approval; logging and Typer rules clarified.
 - `planning`, `strict-review`: use `appropriate-terminology` at a task's validate step and in review follow-ups; `planning` reads the project glossary.
+- `planning`, `strict-review`, `example_CLAUDE.md`: PR size rule (target about 400 counted lines, recommended limit 800, cap 1200 with justification or named exception).
 - `ml`: data versioning rule, seed exception when compute rules out repeats, simpler config default, hardcoded-hyperparameter rule clarified.
 - `geospatial`: size-first loading, water exception to surface reflectance, vertical datums, STAC provenance, Shapefile exception; remote sensing ML rules moved to `ml`.
 - `root-cause-analysis`: silent failures, one hypothesis at a time with a stop rule, SLURM evidence, report format; forbid editing tests to hide failures.

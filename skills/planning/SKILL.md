@@ -8,7 +8,8 @@ description: Four-phase planning workflow (PLAN Outline → Formal Design → Sp
 ## 1. Core Philosophy
 - **Lineage, Agile Form:** The artifacts borrow from classic requirement documents, cut down for agile, stage-by-stage delivery: `PLAN.md` takes from the Product Requirements Document (PRD), `DESIGN.md` from the Software Design Document (SDD), `SPEC.md` from the Technical Specification Document (TSD). They are written per stage and stay short. They state the requirements, decisions and tests the implementing agent must meet, and say what to achieve, not how to write it. Keep code and stubs to a minimum: the exception is the shared contracts (interface signatures, schemas, data formats) that components or tasks must agree on. Everything else is left to the implementing agent, so it can focus on solving the problem instead of following a recipe.
 - **Need Before Design:** Phase 0 settles what the user needs and why before any design work.
-- **User Owns Scope:** The user decides how big a stage is and whether to split. The agent asks, challenges and records; it does not judge size on its own.
+- **User Owns Scope:** The user decides how big a stage is and whether to split. The agent asks, challenges, proposes and records; it never splits, merges or resizes on its own.
+- **PR-Sized Work:** Target about 400 counted lines per PR; 800 lines is the recommended limit and 1200 lines the cap: at 1200 or more, push back and continue only with a justification in the PR body or a named exception. Counted lines: lines added against the PR's target branch (the default branch, or the parent branch of a stacked PR), committed or not, tests included. Excluded: configuration that only sets values (configuration that selects or composes logic, such as Hydra defaults lists or `_target_`, counts), generated or vendored files (lockfiles, notebook outputs, data, checkpoints; test fixtures in data formats count as data), and changes that add no logic (renames, moves, formatting, docs). Notebooks: code-cell lines only. To count an open PR, use `gh pr view <n> --json files` (additions per file). Without `gh`, or for work not yet pushed: `git diff --numstat $(git merge-base <target> HEAD)` plus the line counts of new untracked files. Named exceptions: work that would leave the main branch broken or inconsistent if split, such as a fix for one defect with its regression tests (not a feature or refactor delivered as a fix), a data format or schema change with every reader and writer of it, a dependency upgrade with the code changes it forces, or a revert. Separable work inside them (cleanups, refactors found along the way) still gets its own PR. When a threshold triggers, tell the user the count, the threshold crossed and why the caps exist: review quality drops as a PR grows (reviewers' defect detection falls past 200 to 400 lines per session), and small PRs are easier to merge, revert and hand off.
 - **One Stage at a Time:** Design only the active stage. Later stages stay one-liners until their turn, so they can absorb what earlier ones taught.
 - **Plan Before Code:** No implementation until Phases 1-3 of the active stage are approved.
 - **TDD as the Spine:** Every artifact (DESIGN to SPEC to tasks) is oriented around the failing tests that will drive implementation.
@@ -41,7 +42,7 @@ Work back and forth with the user, then write `PLAN.md` using `references/plan_o
 - **Challenge:** If the request is a solution, ask for the need behind it. Reflect back what you heard ("so the real need is X, not Y?"). Say plainly when an idea seems unnecessary.
 - **Guard scope:** Every idea that is not core goes to Non-goals or the Parking Lot, with the user's agreement.
 - **Track unknowns:** A question that neither the user nor the code can answer yet goes to Open Questions, with its owner and the stage it blocks. Phase 1 of a stage does not start while a question blocks it.
-- **Stages:** Ask the user whether to deliver in one stage or several, and help them name each one's goal and "done when". Do not split, merge or resize on your own.
+- **Stages:** From what you read, propose a number of stages, sized so each one ships in PRs under 800 counted lines (PR-Sized Work) when the work allows, with an estimate of counted lines for each. A stage may still span several PRs. The user confirms or changes the cut; then help them name each stage's goal and "done when". Do not split, merge or resize on your own.
 - **Stage contracts:** With several stages, question the user about each boundary until it is unambiguous, so later stages do not undo earlier work:
   - What does each stage produce that a later one consumes (data, schema, API, files, behavior)?
   - Does a later stage impose requirements on an earlier stage's outputs or inputs (format, scale, CRS, auth, performance)?
@@ -79,17 +80,18 @@ Decompose DESIGN Section 4 into atomic task documents at `<subject>/<NN>-<slug>/
   2. **Green**: Write minimum code to pass.
   3. **Refactor**: Clean up on green; consult `references/refactoring.md`.
 - Tasks ordered by dependency; no task assumes a later one is done.
+- **PR Grouping:** Group consecutive tasks into PRs per PR-Sized Work, with an estimate of counted lines for each. Show the grouping at the Phase 3 gate.
 
 ## 4. Execution
 Starts only after Phase 3 of the active stage is approved, on that stage's `tasks/`.
 
-- **Pre-flight:** Order `TASK-NNN-*.md` by each task's `**Upstream tasks:**` line; if a task lacks it, ask. Present an index (number, slug, goal, upstream tasks) and ask: *"Ready to begin with TASK-001?"*
+- **Pre-flight:** Order `TASK-NNN-*.md` by each task's `**Upstream tasks:**` line; if a task lacks it, ask. Present an index (number, slug, goal, upstream tasks, PR) and ask: *"Ready to begin with TASK-001?"*
 - **Per task**, in dependency order, only once its upstream tasks are approved:
-  1. **Analyse:** Read the task, its key files, the stage's `DESIGN.md` and `SPEC.md`, and `PLAN.md` Stage Contracts. Ask about anything ambiguous in one batch before coding.
+  1. **Analyse:** Read the task, its key files, the stage's `DESIGN.md` and `SPEC.md`, and `PLAN.md` Stage Contracts. Ask about anything ambiguous in one batch before coding. Estimate the task's counted lines: if they would take the open PR past 800, propose ending the PR before this task.
   2. **Implement:** Section 3 subtasks in order, Red → Green → Refactor for new behavior. Out-of-scope work goes to the Parking Lot. If the work would break a Stage Contract, stop and ask.
   3. **Validate:** Run every Section 6 command and check each Section 5 AC against the real output. Fix and re-run until all pass; if a fix needs a scope decision, ask. Run an `appropriate-terminology` quick pass on the names the task created.
   4. **Document:** Check off subtasks and ACs in the task file and note deviations in Section 7. Check off satisfied FRs and ACs in `SPEC.md`, mark the DESIGN step ✅, and write back upstream any change to an earlier artifact.
-  5. **Gate:** Summarize what was done, how each AC was verified, deviations, and the proposed commit (Section 7). Ask: *"TASK-NNN complete. Shall I commit and proceed to TASK-NNN+1: <title>?"* Commit only when the user says so.
+  5. **Gate:** Summarize what was done, how each AC was verified, deviations, and the proposed commit (Section 7). Ask: *"TASK-NNN complete. Shall I commit and proceed to TASK-NNN+1: <title>?"* Commit only when the user says so. Before the gate, count the PR's lines against its target (PR-Sized Work), including this task's uncommitted work. Past 800: say so and propose opening the PR at this commit, with the next task on a new branch. At 1200 or more: push back, and continue only with the user's reason or a named exception, recorded in the task's Section 7 for the PR body.
 - **Stage end:** List task statuses and confirm each `SPEC.md` AC, then close the stage (Stage Lifecycle).
 
 ## 5. Stage Lifecycle
