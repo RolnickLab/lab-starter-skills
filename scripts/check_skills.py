@@ -15,11 +15,12 @@ REFERENCE_RE = re.compile(r"`(?:references/)?([a-z0-9_-]+\.md)`")
 # commands (`python scripts/x.py`). Paths under another directory (`docs/scripts/x.py`,
 # `<skill>/scripts/x.py`) and bare directories (`scripts/`) describe other projects.
 LOCAL_FILE_RE = re.compile(r"(?<![\w./-])((?:assets|scripts)/[\w./-]*\.\w+)")
-# The lab templates' importer (rewrite_skill_references in scripts/import_lab_skills.py) renames
-# skills <prefix>-<name> in every text file. A plain word like "planning" is too common to
-# rewrite, so a single-word skill name must be written `name` or /name to be found. Emphasis
-# and line breaks are allowed between the name and "skill".
-PLAIN_SKILL_MENTION = r"(?<![`/\w-])[*_]*({names})[*_]*\s+skills?\b"
+# The lab templates' importer (rewrite_skill_references in import_lab_skills.py) renames skills
+# <prefix>-<name> in every text file. A plain word like "planning" is too common to rewrite, so
+# a single-word skill name is only found as exactly `name`, /name or a name/references/ path.
+# This flags "<name> skill" written otherwise: any case, emphasis, a line break before "skill",
+# or backticks around the whole phrase.
+PLAIN_SKILL_MENTION = r"(?<![/\w-])[*_]*((?i:{names}))[*_]*\s+skills?\b"
 
 
 def check_plain_skill_mentions(skill_dir: Path, single_word_names: list[str]) -> list[str]:
@@ -39,8 +40,9 @@ def check_plain_skill_mentions(skill_dir: Path, single_word_names: list[str]) ->
             continue
         for match in pattern.finditer(text):
             line_number = text.count("\n", 0, match.start()) + 1
+            name = match.group(1).lower()
             problems.append(
-                f"{path}:{line_number}: write `{match.group(1)}` or /{match.group(1)}, "
+                f"{path}:{line_number}: write `{name}` or /{name}, "
                 "not a plain word, so the template importer can prefix it"
             )
     return problems
