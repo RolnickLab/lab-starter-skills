@@ -4,7 +4,7 @@
 
 ______________________________________________________________________
 
-- `check_skills.py`: flag single-word skill names written as plain words (`planning skill`), which the lab templates' importer cannot prefix.
+- `check_skills.py`: flag single-word skill names written as plain words (`planning skill`).
 
 ## [1.2.0](https://github.com/f-PLT/lab-starter-skills/tree/1.2.0) (2026-12-16)
 

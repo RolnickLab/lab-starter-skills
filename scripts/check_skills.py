@@ -17,10 +17,11 @@ REFERENCE_RE = re.compile(r"`(?:references/)?([a-z0-9_-]+\.md)`")
 LOCAL_FILE_RE = re.compile(r"(?<![\w./-])((?:assets|scripts)/[\w./-]*\.\w+)")
 # The lab templates' importer (rewrite_skill_references in import_lab_skills.py) renames skills
 # <prefix>-<name> in every text file. A plain word like "planning" is too common to rewrite, so
-# a single-word skill name is only found as exactly `name`, /name or a name/references/ path.
-# This flags "<name> skill" written otherwise: any case, emphasis, a line break before "skill",
-# or backticks around the whole phrase.
-PLAIN_SKILL_MENTION = r"(?<![/\w-])[*_]*((?i:{names}))[*_]*\s+skills?\b"
+# a single-word skill name is only found as exactly `name`, /name, or a name/SKILL.md or
+# name/references/ path. This flags "<name> skill" written otherwise: with emphasis, a line
+# break before "skill", or backticks around the whole phrase. Lowercase only, so prose such as
+# "ML skills" passes.
+PLAIN_SKILL_MENTION = r"(?<![/\w-])[*_]*({names})[*_]*\s+skills?\b"
 
 
 def check_plain_skill_mentions(skill_dir: Path, single_word_names: list[str]) -> list[str]:
@@ -40,7 +41,7 @@ def check_plain_skill_mentions(skill_dir: Path, single_word_names: list[str]) ->
             continue
         for match in pattern.finditer(text):
             line_number = text.count("\n", 0, match.start()) + 1
-            name = match.group(1).lower()
+            name = match.group(1)
             problems.append(
                 f"{path}:{line_number}: write `{name}` or /{name}, "
                 "not a plain word, so the template importer can prefix it"
