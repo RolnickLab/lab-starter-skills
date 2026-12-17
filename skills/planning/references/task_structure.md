@@ -1,6 +1,6 @@
 # Task Document: Annotated Template
 
-Use this template verbatim for every task file produced in Phase 3 of the planning skill.
+Use this template verbatim for every task file produced in Phase 3 of the `planning` skill.
 File naming convention: `tasks/TASK-NNN-<slug>.md` (NNN = zero-padded dependency order).
 
 ---

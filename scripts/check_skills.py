@@ -15,6 +15,27 @@ REFERENCE_RE = re.compile(r"`(?:references/)?([a-z0-9_-]+\.md)`")
 # commands (`python scripts/x.py`). Paths under another directory (`docs/scripts/x.py`,
 # `<skill>/scripts/x.py`) and bare directories (`scripts/`) describe other projects.
 LOCAL_FILE_RE = re.compile(r"(?<![\w./-])((?:assets|scripts)/[\w./-]*\.\w+)")
+# The lab templates' importer renames skills <prefix>-<name>. A plain word like "planning" is too
+# common to rewrite, so a single-word skill name must be written `name` or /name to be found.
+PLAIN_SKILL_MENTION = r"(?<![`/\w-])({names}) skills?\b"
+
+
+def check_plain_skill_mentions(skill_dir: Path, single_word_names: list[str]) -> list[str]:
+    """Return "<name> skill" mentions of single-word skills written as a plain word."""
+    if not single_word_names:
+        return []
+    pattern = re.compile(PLAIN_SKILL_MENTION.format(names="|".join(single_word_names)))
+    docs = [skill_dir / "SKILL.md", *sorted((skill_dir / "references").glob("*.md"))]
+    problems: list[str] = []
+    for doc in docs:
+        lines = doc.read_text(encoding="utf-8").splitlines()
+        for line_number, line in enumerate(lines, start=1):
+            for match in pattern.finditer(line):
+                problems.append(
+                    f"{doc}:{line_number}: write `{match.group(1)}` or /{match.group(1)}, "
+                    "not a plain word, so the template importer can prefix it"
+                )
+    return problems
 
 
 def check_local_files(skill_dir: Path) -> list[str]:
@@ -34,7 +55,7 @@ def check_local_files(skill_dir: Path) -> list[str]:
     return problems
 
 
-def check_skill(skill_dir: Path) -> list[str]:
+def check_skill(skill_dir: Path, single_word_names: list[str]) -> list[str]:
     """Return the problems found in one skill directory."""
     skill_file = skill_dir / "SKILL.md"
     if not skill_file.is_file():
@@ -77,15 +98,19 @@ def check_skill(skill_dir: Path) -> list[str]:
         for n in sorted(present - mentioned)
     ]
     problems += check_local_files(skill_dir=skill_dir)
+    problems += check_plain_skill_mentions(
+        skill_dir=skill_dir, single_word_names=single_word_names
+    )
     return problems
 
 
 def main() -> int:
+    skill_dirs = [d for d in sorted(SKILLS_DIR.iterdir()) if d.is_dir()]
+    single_word_names = [d.name for d in skill_dirs if "-" not in d.name]
     problems = [
         p
-        for d in sorted(SKILLS_DIR.iterdir())
-        if d.is_dir()
-        for p in check_skill(skill_dir=d)
+        for d in skill_dirs
+        for p in check_skill(skill_dir=d, single_word_names=single_word_names)
     ]
     for problem in problems:
         print(problem, file=sys.stderr)
