@@ -4,6 +4,10 @@
 
 ______________________________________________________________________
 
+## [1.2.1](https://github.com/f-PLT/lab-starter-skills/tree/1.2.1) (2026-12-17)
+
+______________________________________________________________________
+
 - `check_skills.py`: flag single-word skill names written as plain words (`planning skill`).
 
 ## [1.2.0](https://github.com/f-PLT/lab-starter-skills/tree/1.2.0) (2026-12-16)
