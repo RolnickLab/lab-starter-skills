@@ -104,7 +104,7 @@ No activation step is needed once installed. The agent matches each skill's `des
 ## Notes
 
 - The `planning` skill writes artifacts to `docs/agents/planning/<subject>/` in your project. Keep the paths in the skill and in `example_CLAUDE.md` in sync if you change that convention.
-- Skills refer to each other by name. Write a single-word skill name as `` `planning` `` or `/planning`, never as a plain word: the lab templates prefix skill names on import and cannot tell a plain word from a reference. `scripts/check_skills.py` enforces this for `<name> skill`.
+- Skills refer to each other by name. Write a single-word skill name as `` `planning` ``, `/planning` or a `planning/references/` path, never as a plain word: the lab templates prefix skill names on import and cannot tell a plain word from a reference. `scripts/check_skills.py` enforces this for `<name> skill`.
 ## Further reading
 
 - [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices), Anthropic's official guide for writing effective skills.
